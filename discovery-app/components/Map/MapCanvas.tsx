@@ -60,15 +60,22 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
     });
   }, [users, currentUserLocation, distanceFilter]);
 
-  // 1B. Filter events by Distance Radius if active
+  // 1B. Filter events with valid coordinates and by Distance Radius if active
   const distanceFilteredEvents = useMemo(() => {
-    if (distanceFilter === 'any' || !currentUserLocation) {
-      return events;
-    }
-    return events.filter((ev) => {
+    const validEvents = events.filter((ev) => {
       const coords = ev.coordinates;
-      if (!coords) return false;
-      const dist = calculateDistanceKm(currentUserLocation, coords);
+      return (
+        coords &&
+        Number.isFinite(coords.lat) &&
+        Number.isFinite(coords.lng) &&
+        !(coords.lat === 0 && coords.lng === 0)
+      );
+    });
+    if (distanceFilter === 'any' || !currentUserLocation) {
+      return validEvents;
+    }
+    return validEvents.filter((ev) => {
+      const dist = calculateDistanceKm(currentUserLocation, ev.coordinates);
       return dist <= distanceFilter;
     });
   }, [events, currentUserLocation, distanceFilter]);
@@ -417,7 +424,16 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         return;
       }
 
-      // D. Zoom 10–18: Detailed View -> Pin for 1 event; cluster bubble with count for 2+ events within 1km
+      // D. Zoom 10–18: Detailed View -> Pin for 1 event; cluster only overlapping markers based on screen pixels
+      const clusterRadiusPx = currentZoom >= 17 ? 18 : currentZoom >= 15 ? 26 : 36;
+      const projectedPoints = new Map<string, L.Point>();
+      distanceFilteredEvents.forEach((ev) => {
+        projectedPoints.set(
+          ev.id,
+          map.latLngToLayerPoint([ev.coordinates.lat, ev.coordinates.lng])
+        );
+      });
+
       const processedIds = new Set<string>();
       const eventClusters: AppEvent[][] = [];
 
@@ -425,11 +441,16 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         if (processedIds.has(ev.id)) return;
         const group = [ev];
         processedIds.add(ev.id);
+        const evPoint = projectedPoints.get(ev.id);
 
         distanceFilteredEvents.forEach((other) => {
           if (processedIds.has(other.id)) return;
-          const d = calculateDistanceKm(ev.coordinates, other.coordinates);
-          if (d <= 1.0) {
+          const otherPoint = projectedPoints.get(other.id);
+          const isOverlapping =
+            evPoint && otherPoint
+              ? evPoint.distanceTo(otherPoint) <= clusterRadiusPx
+              : calculateDistanceKm(ev.coordinates, other.coordinates) <= 0.05;
+          if (isOverlapping) {
             group.push(other);
             processedIds.add(other.id);
           }

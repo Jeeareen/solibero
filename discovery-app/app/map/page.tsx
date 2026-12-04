@@ -331,8 +331,19 @@ function MapPageContent() {
       setEventsLoading(true);
       try {
         const center = targetCoords || currentUserLocation || DEFAULT_CENTER;
-        const [tmRes, commList] = await Promise.all([
-          fetch(`/api/events?lat=${center.lat}&lng=${center.lng}&radius=50`)
+        const eventParams = new URLSearchParams({
+          lat: String(center.lat),
+          lng: String(center.lng),
+          pageSize: '40',
+        });
+        if (queryCity) {
+          const code = extractCountryCode(decodeURIComponent(queryCity));
+          if (code && code.length === 2) {
+            eventParams.set('country', code);
+          }
+        }
+        const [liveRes, commList] = await Promise.all([
+          fetch(`/api/events?${eventParams.toString()}`)
             .then((r) => (r.ok ? r.json() : { events: [] }))
             .catch(() => ({ events: [] })),
           fetchCommunityEvents(),
@@ -340,7 +351,7 @@ function MapPageContent() {
         if (!active) return;
         const combined = [
           ...commList,
-          ...(Array.isArray(tmRes?.events) ? tmRes.events : []),
+          ...(Array.isArray(liveRes?.events) ? liveRes.events : []),
         ];
         setMapEvents(combined);
       } finally {
@@ -584,7 +595,7 @@ function MapPageContent() {
                             {ev.category}
                           </span>
                           <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                            {ev.source === 'community' ? 'Community' : 'Ticketmaster'}
+                            {ev.source === 'community' ? 'Community' : 'Live Event'}
                           </span>
                         </div>
                         <h3 className="text-base font-extrabold font-heading text-slate-900 dark:text-white truncate">
@@ -673,7 +684,7 @@ function MapPageContent() {
                               {ev.category}
                             </span>
                             <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                              {ev.source === 'community' ? 'Community' : 'Ticketmaster'}
+                              {ev.source === 'community' ? 'Community' : 'Live Event'}
                             </span>
                           </div>
                           <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">

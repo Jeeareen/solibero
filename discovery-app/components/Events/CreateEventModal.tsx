@@ -60,7 +60,7 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({
   };
 
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<EventCategory>('Social');
+  const [category, setCategory] = useState<EventCategory>('Social & Networking');
   const [dateTime, setDateTime] = useState(defaultDate);
   const [venue, setVenue] = useState('');
   const [city, setCity] = useState('Vienna, AT');
@@ -96,7 +96,7 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({
       setPanTrigger((n) => n + 1);
     } else {
       setTitle('');
-      setCategory('Social');
+      setCategory('Social & Networking');
       setDateTime(defaultDate());
       setVenue('');
       setCity('Vienna, AT');

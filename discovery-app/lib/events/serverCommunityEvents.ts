@@ -1,6 +1,6 @@
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
-import type { AppEvent, EventCategory } from '../../types/event';
+import { normalizeEventCategory, type AppEvent } from '../../types/event';
 
 const EVENTS_COLLECTION = 'events';
 
@@ -53,7 +53,7 @@ export async function fetchCommunityEventsServer(): Promise<AppEvent[]> {
           lat: Number(data.coordinates.lat),
           lng: Number(data.coordinates.lng),
         },
-        category: (data.category as EventCategory) || 'Social',
+        category: normalizeEventCategory(data.category),
         imageUrl: typeof data.imageUrl === 'string' && data.imageUrl ? data.imageUrl : undefined,
         hostId: data.hostId ? String(data.hostId) : undefined,
         hostName: data.hostName ? String(data.hostName) : 'Community Host',

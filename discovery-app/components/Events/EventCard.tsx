@@ -22,12 +22,12 @@ import {
 import type { AppEvent, EventCategory } from '../../types/event';
 
 const CATEGORY_GRADIENTS: Record<EventCategory, string> = {
-  Music: 'from-violet-600 to-indigo-600',
-  'Arts & Culture': 'from-amber-500 to-orange-600',
-  'Sports & Outdoors': 'from-emerald-500 to-teal-600',
-  'Food & Drink': 'from-rose-500 to-pink-600',
-  'Tech & Networking': 'from-sky-500 to-blue-700',
-  Social: 'from-[#007ABB] to-[#CC5500]',
+  'Concerts & Music': 'from-violet-600 to-indigo-600',
+  'Theatre & Comedy': 'from-fuchsia-600 to-purple-700',
+  Sports: 'from-emerald-500 to-teal-600',
+  'Attractions & Arts': 'from-amber-500 to-orange-600',
+  'Food & Nightlife': 'from-rose-500 to-pink-600',
+  'Social & Networking': 'from-[#007ABB] to-[#CC5500]',
 };
 
 interface EventCardProps {
@@ -108,8 +108,11 @@ export const EventCard: React.FC<EventCardProps> = ({
       eventId: event.id,
       lat: String(event.coordinates.lat),
       lng: String(event.coordinates.lng),
-      zoom: '14',
+      zoom: '15',
     });
+    if (event.city) {
+      params.set('city', event.city);
+    }
     if (userCoords && (userCoords.lat !== 0 || userCoords.lng !== 0)) {
       params.set('fromLat', String(userCoords.lat));
       params.set('fromLng', String(userCoords.lng));
@@ -128,7 +131,7 @@ export const EventCard: React.FC<EventCardProps> = ({
       {/* Card Header Banner */}
       <div
         className={`relative h-36 w-full rounded-t-2xl bg-gradient-to-br ${
-          CATEGORY_GRADIENTS[event.category] || CATEGORY_GRADIENTS.Social
+          CATEGORY_GRADIENTS[event.category] || CATEGORY_GRADIENTS['Social & Networking']
         } overflow-hidden`}
       >
         {event.imageUrl && (
@@ -155,7 +158,7 @@ export const EventCard: React.FC<EventCardProps> = ({
                 : 'bg-slate-900/80 text-white'
             }`}
           >
-            {event.source === 'community' ? 'Community' : 'Ticketmaster'}
+            {event.source === 'community' ? 'Community' : 'Live Event'}
           </span>
         </div>
 

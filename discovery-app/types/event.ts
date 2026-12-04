@@ -1,21 +1,42 @@
-export type EventSource = 'ticketmaster' | 'community';
+export type EventSource = 'live' | 'ticketmaster' | 'community';
 
 export type EventCategory =
-  | 'Music'
-  | 'Arts & Culture'
-  | 'Sports & Outdoors'
-  | 'Food & Drink'
-  | 'Tech & Networking'
-  | 'Social';
+  | 'Concerts & Music'
+  | 'Theatre & Comedy'
+  | 'Sports'
+  | 'Attractions & Arts'
+  | 'Food & Nightlife'
+  | 'Social & Networking';
 
 export const EVENT_CATEGORIES: EventCategory[] = [
-  'Music',
-  'Arts & Culture',
-  'Sports & Outdoors',
-  'Food & Drink',
-  'Tech & Networking',
-  'Social',
+  'Concerts & Music',
+  'Theatre & Comedy',
+  'Sports',
+  'Attractions & Arts',
+  'Food & Nightlife',
+  'Social & Networking',
 ];
+
+const LEGACY_CATEGORY_MAP: Record<string, EventCategory> = {
+  Music: 'Concerts & Music',
+  'Concerts & Music': 'Concerts & Music',
+  'Theatre & Comedy': 'Theatre & Comedy',
+  Sports: 'Sports',
+  'Sports & Outdoors': 'Sports',
+  'Arts & Culture': 'Attractions & Arts',
+  'Attractions & Arts': 'Attractions & Arts',
+  'Food & Drink': 'Food & Nightlife',
+  'Food & Nightlife': 'Food & Nightlife',
+  'Tech & Networking': 'Social & Networking',
+  Social: 'Social & Networking',
+  'Social & Networking': 'Social & Networking',
+};
+
+export function normalizeEventCategory(raw?: string | null): EventCategory {
+  if (!raw) return 'Social & Networking';
+  const trimmed = raw.trim();
+  return LEGACY_CATEGORY_MAP[trimmed] || 'Social & Networking';
+}
 
 export interface AppEvent {
   id: string;
@@ -44,4 +65,3 @@ export interface EventRecommendation {
   id: string;
   reason: string;
 }
-

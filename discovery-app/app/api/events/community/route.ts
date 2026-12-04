@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
-import type { AppEvent, EventCategory } from '../../../../types/event';
+import { normalizeEventCategory, type AppEvent } from '../../../../types/event';
 
 export const maxDuration = 15;
 
@@ -60,7 +60,7 @@ export async function GET() {
           lat: Number(data.coordinates.lat),
           lng: Number(data.coordinates.lng),
         },
-        category: (data.category as EventCategory) || 'Social',
+        category: normalizeEventCategory(data.category),
         imageUrl: typeof data.imageUrl === 'string' && data.imageUrl ? data.imageUrl : undefined,
         hostId: data.hostId ? String(data.hostId) : undefined,
         hostName: data.hostName ? String(data.hostName) : 'Community Host',
@@ -125,7 +125,7 @@ export async function POST(req: NextRequest) {
     const description =
       typeof body.description === 'string' ? body.description.trim().slice(0, 350) : '';
     const date = typeof body.date === 'string' ? body.date : '';
-    const category = (body.category as EventCategory) || 'Social';
+    const category = normalizeEventCategory(body.category);
     const imageUrl =
       typeof body.imageUrl === 'string' && body.imageUrl.trim().startsWith('http')
         ? body.imageUrl.trim().slice(0, 500)
@@ -240,7 +240,7 @@ export async function PUT(req: NextRequest) {
     const description =
       typeof body.description === 'string' ? body.description.trim().slice(0, 350) : '';
     const date = typeof body.date === 'string' ? body.date : '';
-    const category = (body.category as EventCategory) || 'Social';
+    const category = normalizeEventCategory(body.category);
     const imageUrl =
       typeof body.imageUrl === 'string' && body.imageUrl.trim().startsWith('http')
         ? body.imageUrl.trim().slice(0, 500)
